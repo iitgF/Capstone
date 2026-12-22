@@ -1,0 +1,22 @@
+# T10 price series. "first_ten: true" marks the ten to finish first.
+# settle_utc_latest is the latest settlement time in UTC over the year
+# (winter time). "confirmed" says whether it was checked against the
+# exchange's own rules. Unconfirmed times must be checked in step 1.
+forecast_available_utc: "05:45"   # 00 UTC GEFS run complete to day 10
+
+series:
+  coffee:      {source: yahoo, symbol: "KC=F", kind: futures, exchange: ICE,   first_ten: true,  confirmed: false}
+  cocoa:       {source: yahoo, symbol: "CC=F", kind: futures, exchange: ICE,   first_ten: true,  confirmed: true,  settle_local: "11:50 America/New_York"}
+  wheat:       {source: yahoo, symbol: "KE=F", kind: futures, exchange: CME,   first_ten: true,  confirmed: false}
+  corn:        {source: yahoo, symbol: "ZC=F", kind: futures, exchange: CME,   first_ten: true,  confirmed: false}
+  soybeans:    {source: yahoo, symbol: "ZS=F", kind: futures, exchange: CME,   first_ten: true,  confirmed: false}
+  natural_gas: {source: yahoo, symbol: "NG=F", kind: futures, exchange: NYMEX, first_ten: true,  confirmed: true,  settle_local: "14:30 America/New_York"}
+  crude_oil:   {source: yahoo, symbol: "CL=F", kind: futures, exchange: NYMEX, first_ten: true,  confirmed: true,  settle_local: "14:30 America/New_York"}
+  copper:      {source: yahoo, symbol: "HG=F", kind: futures, exchange: COMEX, first_ten: true,  confirmed: true,  settle_local: "13:00 America/New_York"}
+  gold:        {source: yahoo, symbol: "GC=F", kind: futures, exchange: COMEX, first_ten: true,  confirmed: false, role: placebo}
+  pork_belly:  {source: usda,  report: 2498, field: pork_belly, kind: cash, first_ten: true, confirmed: false}
+  lean_hogs:   {source: yahoo, symbol: "HE=F", kind: futures, exchange: CME,   first_ten: true,  confirmed: false, role: futures_partner_of_pork_belly}
+  cotton:      {source: yahoo, symbol: "CT=F", kind: futures, exchange: ICE,   first_ten: false, confirmed: false}
+  thermal_coal: {source: yahoo, symbol: "MTF=F", kind: futures, exchange: NYMEX, first_ten: false, confirmed: false, note: "stops 2025-12-26"}
+  milk:        {source: yahoo, symbol: "DC=F", kind: futures, exchange: CME,   first_ten: false, confirmed: false, note: "unchanged on 19% of days"}
+  palladium:   {source: yahoo, symbol: "PA=F", kind: futures, exchange: NYMEX, first_ten: false, confirmed: false, note: "zero volume on over half of 2026 days"}

@@ -1,0 +1,18 @@
+# Downloaded and derived data (rebuild with the scripts)
+T*/data/
+*.parquet
+*.grb2
+*.grib2
+*.nc
+
+# Course-provided materials
+iitg_bsc_internship_term_project_report_template*.pdf
+IIT_Guwahati_Video_Submission_Guide*.docx
+First slide_video*.pptx
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ipynb_checkpoints/
