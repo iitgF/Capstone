@@ -1,6 +1,6 @@
 series,status,weather_region,first,last,days,switch_days,days_with_return,days_with_known_weather
 coffee,ok,coffee,2000-01-03,2026-12-22,6763.0,135.0,6627.0,6759.0
-cocoa,missing weather,,,,,,,
+cocoa,ok,cocoa,2000-01-03,2026-12-22,6765.0,135.0,6629.0,6761.0
 wheat,ok,wheat,2000-09-21,2026-12-22,6604.0,131.0,6472.0,6604.0
 corn,ok,corn,2000-07-17,2026-12-22,6615.0,132.0,6482.0,6615.0
 soybeans,ok,soybeans,2000-09-15,2026-12-22,6607.0,183.0,6423.0,6607.0
