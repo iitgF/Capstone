@@ -37,7 +37,7 @@ PYTHONPATH=src python -m t10.align         # data/aligned/<series>.csv
 | 4. Models | Not started |
 | 5. Tests | Not started |
 | 6. Storage comparison | Not started |
-| 7. Report | Not started |
+| 7. Report | Draft in `report/report.tex`: title, introduction, problem, data and method written; results, discussion and conclusion marked TO COME |
 | 8. Video and repository | Not started |
 
 ## Data files

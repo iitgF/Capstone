@@ -1,0 +1,223 @@
+% IITG BSc (Hons) DS&AI Capstone Phase I report (T10). DRAFT.
+% Same self-contained emulation of the course template as the T9 report (two-column).
+% Compile with pdfLaTeX on Overleaf. Red [TO COME: ...] marks text that waits on results.
+\documentclass[a4paper,twocolumn,10pt]{article}
+
+\usepackage[a4paper,top=2.2cm,bottom=2.2cm,left=1.9cm,right=1.9cm,columnsep=0.6cm]{geometry}
+\usepackage{newtxtext,newtxmath}          % Times, as in the template
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{dblfloatfix}      % lets full-width figures place on the current page, not drift to the end
+\usepackage{booktabs}
+\usepackage{xurl}   % break long URLs anywhere so DOIs/links wrap inside narrow columns
+\usepackage{titlesec}
+\usepackage[labelfont=bf,labelsep=period,font=small]{caption}
+\usepackage[hidelinks]{hyperref}
+
+% --- template-style section headings: "1. INTRODUCTION" centered bold caps ---
+\titleformat{\section}{\centering\normalsize\bfseries}{\thesection.}{0.5em}{\MakeUppercase}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+\titlespacing{\section}{0pt}{10pt}{6pt}
+\titlespacing{\subsection}{0pt}{8pt}{4pt}
+\renewcommand{\figurename}{Fig.}
+
+\usepackage{xcolor}
+% Marks text that cannot be written until the work is done. Remove before submission.
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[TO COME: #1]}}}
+
+\begin{document}
+
+% ------------------------------------------------------------------ title block
+\twocolumn[{
+\centering
+{\large\bfseries DO COMMODITY PRICES REACT TO WEATHER FORECASTS, AND DOES STORAGE EXPLAIN WHICH ONES? PART I: US AND EUROPEAN MARKETS\par}
+\vspace{4mm}
+{\itshape François Schmitt (Roll Number: 23035010523)\par}
+\vspace{4mm}
+Capstone Project Report, Phase I (DA 487)\\
+Trimester 10\\
+\vspace{3mm}
+B.Sc.\ (Honours) Data Science and Artificial Intelligence\\
+Indian Institute of Technology Guwahati, India\\
+{\ttfamily f.schmitt@op.iitg.ac.in}\par
+\vspace{7mm}
+}]
+
+% ------------------------------------------------------------------ abstract
+\begin{center}\textbf{ABSTRACT}\end{center}
+\noindent
+This report presents the first of three phases of a self-guided capstone on weather and daily commodity prices. The capstone covers 23 commodities and asks which prices react to weather and whether storability explains the differences. The commodities are divided between the three phases by the time of day at which each price is set, so that within a phase one timing rule guarantees that no weather forecast published after a price was fixed can enter the analysis. Phase I covers the prices set in the US and European afternoon. For ten commodities (coffee, cocoa, wheat, corn, soybeans, natural gas, crude oil, copper, pork belly and gold as a placebo) a daily dataset was built from 2000 to 2026 that aligns futures returns, corrected for contract switches, with observed weather from the ERA5 reanalysis and with archived NOAA ensemble forecasts issued the same morning. \todo{method in one sentence, headline result, placebo outcome, storage result, one-sentence conclusion.}
+
+\vspace{2mm}
+\noindent\textbf{\textit{Index Terms:}} Commodity futures, weather forecasts, theory of storage, look-ahead bias, placebo tests, ERA5, GEFS
+
+% ------------------------------------------------------------------ 1
+\section{Introduction}
+
+\textbf{Why the 23 commodities are split into three parts.} The capstone studies 23 commodities, from onions and electricity to gold. They are not divided by type of good but by clock. NOAA's midnight (00~UTC) global forecast becomes public at about 05:30~UTC. A price fixed after that moment can reflect the forecast; a price fixed before it cannot. Matching forecasts and prices by calendar date alone would therefore, for some markets, let a model use a forecast that did not yet exist when the price was set. The German day-ahead electricity price for a given day is fixed at noon on the day before; Indian wholesale auctions run largely in the morning; Chinese futures close at 07:00~UTC. To rule this error out by construction, each phase holds only markets for which a single rule is safe (Table~\ref{tab:split}). Phase~I, this report, covers the 14 prices set in the US and European afternoon, at least ten hours after the forecast appears, for which the same day's forecast may be used. A second benefit is that Phase~I compares like with like: all but one of its prices are futures.
+
+\begin{table}[t]
+\centering
+\caption{Division of the 23 commodities by the time their price is set.}
+\label{tab:split}
+\small
+\begin{tabular}{@{}p{0.9cm}p{3.6cm}p{2.9cm}@{}}
+\toprule
+Phase & Commodities & Forecast allowed \\
+\midrule
+I (T10) & Coffee, cocoa, cotton, wheat, corn, soybeans, natural gas, crude oil, copper, gold, palladium, milk, pork belly, thermal coal & Same day's (prices set 15:50~UTC or later) \\
+II (T11) & Onions, tomatoes, iron ore, coking coal, steel, PVC, eggs, palm oil & Previous day's (prices set before or near 07:00~UTC) \\
+III (T12) & German electricity & From two days before delivery \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Motivation.} Weather is one of the few fundamental drivers of commodity supply and demand that is measured daily, everywhere, and forecast in public. A cold snap raises gas demand within days; a dry spell in the US Midwest in July changes the expected corn harvest. Whether such information moves prices has been studied since Roll's analysis of orange juice futures \cite{roll1984}, usually one commodity at a time: orange juice \cite{roll1984,boudoukh2007}, natural gas \cite{mu2007}, or grains. What a single-commodity study cannot show is \emph{why} some prices respond more than others.
+
+The theory of storage offers an answer. Where a good can be stored cheaply and large stocks exist, a temporary shock to supply or demand is absorbed by inventories and the price moves little; where stocks are small or storage is impossible, the price must absorb the shock. The capstone tests this idea by applying one identical daily test to commodities that range from hard to store to almost indestructible, with gold as a placebo for which weather should not matter at all.
+
+\textbf{Two questions that must be kept apart.} A liquid futures price incorporates a public forecast within minutes. Weather that was already public yesterday should therefore not predict tomorrow's price change, whatever the commodity, and finding no such predictability says nothing about storage. The storage idea concerns something else: how far the price moves \emph{on the day the forecast changes}. This report therefore measures the same-day \emph{reaction} of each price to that morning's forecast revision as its main quantity, and reports \emph{predictability} from already-public weather separately.
+
+Section~2 states the problem and objectives. Section~3 describes the data and the method, including the safeguards against look-ahead. Section~4 presents the experiments and results. Section~5 discusses them, Section~6 concludes, and Section~7 lists the project artifacts.
+
+% ------------------------------------------------------------------ 2
+\section{Problem Statement and Objectives}
+
+\subsection{Problem Statement}
+
+Let $P_{i,t}$ be the settlement price of commodity $i$ on trading day $t$ and $r_{i,t}=\ln(P_{i,t}/P_{i,t-1})$ its daily log return. Let $F_{i,t}(d)$ be the forecast, issued at 00~UTC on day $t$, of a weather variable over commodity $i$'s region for the day $d$ days ahead, $d=0,\dots,9$. The forecast \emph{revision} is the change in the forecast for the same future days since the previous trading day's run,
+\begin{equation}
+\Delta F_{i,t} \;=\; \frac{1}{n}\sum_{d=0}^{n-1}\Big(F_{i,t}(d) - F_{i,t-g}(d+g)\Big),
+\label{eq:rev}
+\end{equation}
+where $g$ is the number of calendar days since the previous trading day and $n=10-g$ is the number of days both runs cover. Both terms describe the same calendar days, so $\Delta F_{i,t}$ is news about the weather, not the passage of time.
+
+Because $P_{i,t-1}$ is fixed before the day-$t$ forecast is published and $P_{i,t}$ at least ten hours after it, the return $r_{i,t}$ brackets the forecast release. The problem is to estimate, for each commodity, how much of $r_{i,t}$ is explained by $\Delta F_{i,t}$, to test that estimate against placebos, and to relate it across commodities to storability.
+
+\subsection{Objectives}
+
+\begin{enumerate}
+  \item Build a reproducible daily dataset aligning prices, observed weather and archived forecasts, in which every weather value carries the time it became available.
+  \item Remove the false price jumps created when a futures series switches from one contract to the next.
+  \item Measure each commodity's same-day reaction to forecast revisions, with rules fixed before any result is examined.
+  \item Test whether already-public weather helps predict later returns.
+  \item Validate the pipeline with placebos: gold, weather from the wrong year, and a deliberately planted leak.
+  \item Compare reactions across commodities by storability.
+\end{enumerate}
+
+% ------------------------------------------------------------------ 3
+\section{Methodology / Approach}
+
+\subsection{Overall Workflow}
+
+The pipeline runs from raw downloads to tested results: (1)~daily prices are downloaded and contract switch days are identified; (2)~observed weather and archived forecasts are downloaded for a small set of grid points per commodity and averaged with production weights; (3)~the three sources are joined into one table per commodity with one row per trading day, in which each weather value is placed on the first day it could have been known; (4)~reactions and predictive gains are estimated under a protocol fixed in advance; (5)~the same estimates are recomputed on placebos; (6)~reactions are compared across commodities.
+
+\subsection{Technical Details}
+
+\textbf{Prices.} Nine series are front-month futures from Yahoo Finance (coffee, cocoa, hard red winter wheat, corn, soybeans, natural gas, WTI crude oil, copper, gold). Pork belly is a daily cash value from the US Department of Agriculture's afternoon pork report, with lean hog futures carried beside it as its futures counterpart. Histories begin between January and December 2000, except pork belly (January 2013). The settlement time of every series was checked against exchange documents: the earliest is cocoa at 11:50 New York time and the latest natural gas and crude oil at 14:30.
+
+\textbf{Contract switches.} A front-month series moves to the next contract after the front contract's last trading day, and the price change on that day compares two different contracts. Each contract's last trading day was derived from its exchange rule, using the series' own dates as the trading calendar, and the following trading day was marked as a switch day. The rules were validated empirically: if a rule is right, the mean absolute return on the marked day stands out from its neighbours. Table~\ref{tab:rolls} shows a clear peak on the marked day, and none on the days either side, for nine series. For copper and gold the gap between neighbouring contracts is small relative to an ordinary day's move, so the check is uninformative, and for the same reason the distortion is small. Returns on switch days are set to missing, and multi-day returns are built by summing daily returns, never by differencing the joined price. The single negative crude oil settlement (20~April 2020) likewise yields missing returns.
+
+\begin{table}[t]
+\centering
+\caption{Mean absolute return on and around marked contract switch days, relative to an ordinary day (1.00).}
+\label{tab:rolls}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Series & Day before & Switch day & Day after \\
+\midrule
+Lean hogs   & 0.50 & 5.77 & 1.03 \\
+Corn        & 1.07 & 2.76 & 0.98 \\
+Cotton      & 1.13 & 2.33 & 0.98 \\
+Soybeans    & 1.24 & 2.20 & 0.99 \\
+Wheat       & 0.90 & 1.85 & 0.89 \\
+Natural gas & 1.18 & 1.83 & 0.94 \\
+Cocoa       & 1.14 & 1.72 & 1.08 \\
+Coffee      & 1.12 & 1.56 & 1.02 \\
+Crude oil   & 0.92 & 1.31 & 1.00 \\
+Copper      & 0.99 & 1.00 & 1.05 \\
+Gold        & 0.89 & 0.95 & 1.07 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Observed weather.} Daily mean, maximum and minimum temperature, precipitation and maximum wind come from the ERA5 reanalysis \cite{hersbach2020}, from 1~January 2000, on UTC days. ERA5 is published about five days late. Every value is therefore stamped with the first date on which it could have been used (its own date plus six days), and the aligned tables carry two sets of columns: the weather on the day itself, usable only to explain past price moves, and the most recent weather already published, usable for prediction.
+
+\textbf{Forecasts.} Forecasts are the operational 00~UTC runs of NOAA's Global Ensemble Forecast System, version~12, from 1~October 2020 to 22~December 2026: 2{,}274 consecutive daily runs with no gaps at any of the 35 grid points. For each run and each of the next ten days, the daily mean temperature and precipitation are kept for the control run, the mean of the 31 ensemble members, and their spread. ERA5 and the forecast model share a 0.25~degree grid, so the same points are used in both. As a check, forecast temperature for the run's own day correlates 0.91 to 1.00 with ERA5 across four regions and the nine-day-ahead forecast 0.84 to 0.96; forecast rainfall in West Africa averages 1.3 to 1.65 times ERA5. Forecasts are therefore compared only with earlier forecasts, never with ERA5.
+
+\textbf{Weather regions.} Each commodity's region is a small set of grid points with weights. For corn (Iowa, Illinois, Nebraska, Minnesota: 52\% of US production), wheat (Kansas, Oklahoma, Texas: about 67\% of the hard red winter class) and hogs (Iowa, Minnesota, North Carolina: 56\% of the US herd) the weights are 2025 production figures from the US Department of Agriculture. Coffee uses Minas Gerais, which grew 70\% of Brazil's arabica in 2025. Natural gas uses nine large US metropolitan areas weighted by population, a demand-side choice, and gold reuses the natural gas weather as a placebo. A few points per region is a simplification of a full production-weighted map. \todo{state the remaining region sources once confirmed: soybeans, cocoa, copper.}
+
+\textbf{Reaction test.} For each commodity the main regression is
+\begin{equation}
+r_{i,t} \;=\; a_i + b_i\,\Delta F_{i,t} + \mathbf{c}_i^{\top}\mathbf{x}_{i,t-1} + e_{i,t},
+\label{eq:reaction}
+\end{equation}
+where $\mathbf{x}_{i,t-1}$ holds lagged returns and calendar terms known before day $t$. The weather variable and the season in which it is expected to matter (for example temperature for natural gas in the heating season, rainfall and heat for corn in June to August) are fixed for every commodity before estimation. \todo{final list of variable and season per commodity; standard errors; the single primary specification; false discovery rate control across the ten tests \cite{benjamini1995}.}
+
+\textbf{Predictability test.} Whether already-public weather predicts returns over the next 1, 5 and 20 trading days is tested by walk-forward forecasts from nested models (past prices and season only; plus observed weather; plus forecasts; plus both). Because the models are nested, the Diebold and Mariano test \cite{diebold1995} used in the Trimester~9 project is biased towards finding no gain, and the adjusted test of Clark and West \cite{clark2007} is used instead. \todo{models, training and test periods.}
+
+\textbf{Placebos.} Three checks guard the conclusions. (i)~Gold is run with natural gas weather; any apparent effect indicates a fault. (ii)~For every commodity, each year's weather is replaced with the same calendar days of other years, which preserves the season and breaks the true link; the spread of these placebo estimates is the yardstick for the real one. (iii)~A leak is planted deliberately by feeding in a later forecast; the estimate must jump, showing that the tests can detect look-ahead. \todo{details and number of placebo years.}
+
+\textbf{Storage comparison.} Each commodity receives a storability score from external sources, frozen before estimation. \todo{score definition and sources.} Reactions are then compared with the score across the futures series.
+
+% ------------------------------------------------------------------ 4
+\section{Experiments and Results}
+
+\subsection{Experimental Setup}
+
+The dataset holds one table per series with one row per trading day: 6{,}537 to 6{,}763 days for the futures series (2000 to 22~December 2026) and 3{,}543 for pork belly, of which 1{,}564 to 1{,}584 days per series carry a forecast (from 1~October 2020). Random seeds are fixed at 42 and package versions are pinned. \todo{training and test windows; software; run time.}
+
+\subsection{Results}
+
+\todo{Table: reaction coefficient, share of variance explained and significance for each commodity. Figure: reactions against the storage score. Table: placebo outcomes. Table: predictive gains by horizon with Clark and West statistics. Results by year.}
+
+% ------------------------------------------------------------------ 5
+\section{Discussion}
+
+\todo{Interpretation of the reactions and of the storage comparison; what the placebos show; limits: forecasts available only from October 2020, front-month contracts understate growing-season effects for crops, regions are a few grid points, ten commodities give a descriptive not a conclusive storage test.}
+
+% ------------------------------------------------------------------ 6
+\section{Conclusion and Future Work}
+
+\todo{Conclusion.} Phase~II applies the same pipeline, with the previous day's forecast, to Indian onion and tomato prices and six Chinese futures. Phase~III covers German electricity and a purchasing decision study.
+
+% ------------------------------------------------------------------ 7
+\section{Artifacts and Demonstrations}
+
+\begin{itemize}
+  \item \textbf{Code and data repository:} \url{https://github.com/iitgF/Capstone}, folder \texttt{T10}. Contains the \texttt{t10} Python package (price download, contract switches, observed weather, forecasts, alignment), its tests, the settings files, and the data.
+  \item \textbf{Sources for market times and regions:} \texttt{T10/docs/markets\_and\_regions.md}.
+  \item \textbf{Video demonstration:} \todo{link.}
+\end{itemize}
+
+\noindent\textit{Attribution note:} AI-assisted tooling (Claude Code) was used for coding, data checks and drafting support. All modelling decisions, verification of results and the final text are the author's responsibility, and all reported numbers were reproduced from the committed code.
+
+\noindent\textit{Data sources:} Yahoo Finance (futures prices); USDA Agricultural Marketing Service (pork belly); ERA5 from the Copernicus Climate Change Service through Open-Meteo (CC~BY~4.0); NOAA GEFS through dynamical.org (CC~BY~4.0).
+
+\begin{thebibliography}{9}
+
+\bibitem{roll1984}
+R.~Roll, ``Orange juice and weather,'' \textit{American Economic Review}, vol.~74, no.~5, pp. 861--880, 1984.
+
+\bibitem{boudoukh2007}
+J.~Boudoukh, M.~Richardson, Y.~Shen, and R.~F. Whitelaw, ``Do asset prices reflect fundamentals? Freshly squeezed evidence from the OJ market,'' \textit{Journal of Financial Economics}, vol.~83, no.~2, pp. 397--412, 2007. % DOI TO VERIFY
+
+\bibitem{mu2007}
+X.~Mu, ``Weather, storage, and natural gas price dynamics: Fundamentals and volatility,'' \textit{Energy Economics}, vol.~29, no.~1, pp. 46--63, 2007. % DOI TO VERIFY
+
+\bibitem{diebold1995}
+F.~X. Diebold and R.~S. Mariano, ``Comparing predictive accuracy,'' \textit{Journal of Business \& Economic Statistics}, vol.~13, no.~3, pp. 253--263, 1995. \url{https://doi.org/10.1080/07350015.1995.10524599}
+
+\bibitem{clark2007}
+T.~E. Clark and K.~D. West, ``Approximately normal tests for equal predictive accuracy in nested models,'' \textit{Journal of Econometrics}, vol.~138, no.~1, pp. 291--311, 2007. % DOI TO VERIFY
+
+\bibitem{benjamini1995}
+Y.~Benjamini and Y.~Hochberg, ``Controlling the false discovery rate: A practical and powerful approach to multiple testing,'' \textit{Journal of the Royal Statistical Society: Series B}, vol.~57, no.~1, pp. 289--300, 1995. % DOI TO VERIFY
+
+\bibitem{hersbach2020}
+H.~Hersbach et al., ``The ERA5 global reanalysis,'' \textit{Quarterly Journal of the Royal Meteorological Society}, vol.~146, no.~730, pp. 1999--2049, 2020. % DOI TO VERIFY
+
+\end{thebibliography}
+
+\end{document}
