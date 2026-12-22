@@ -31,13 +31,13 @@ PYTHONPATH=src python -m t10.align         # data/aligned/<series>.csv
 
 | Step | State |
 |---|---|
-| 1. Literature and test protocol | Not started. Settlement times marked `confirmed: false` in the config must be checked |
+| 1. Literature and test protocol | Reaction test rules fixed in `docs/protocol.md` before running. Prediction test rules and storage score not written |
 | 2. Daily price data | All 15 series downloaded (22 Dec 2026). Contract switch days marked and confirmed for 9 of 11 rules. Cleaning rules for pork belly not yet written |
 | 3. Weather data | Actual weather (ERA5) and forecasts from October 2020 downloaded for the first ten. Aligned tables in `data/aligned/`. Forecasts for 2000 to 2019 not started. Regions not yet checked against production statistics |
 | 4. Models | Not started |
-| 5. Tests | Not started |
+| 5. Tests | Reaction test run (`python -m t10.react`, results in `results/`). No series passes the pre-set rule; natural gas misses it narrowly (p = 0.0114 against 0.0111). Prediction test not started |
 | 6. Storage comparison | Not started |
-| 7. Report | Draft in `report/report.tex`: title, introduction, problem, data and method written; results, discussion and conclusion marked TO COME |
+| 7. Report | Draft in `report/report.tex`: title, introduction, problem, data and method written; reaction results written; prediction results, storage comparison, discussion and conclusion marked TO COME |
 | 8. Video and repository | Not started |
 
 ## Data files

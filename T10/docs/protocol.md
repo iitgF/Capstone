@@ -87,4 +87,6 @@ before the reactions are compared with it.
 
 ## Changes after this date
 
-None.
+- 22 December 2026, when coding, before the first run: where the previous
+  day has no return (the day after a contract switch), return(t-1) is set to
+  0 so the day is kept. The rules above did not say what to do.
