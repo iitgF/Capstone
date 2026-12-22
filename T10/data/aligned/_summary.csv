@@ -1,16 +1,16 @@
 series,status,weather_region,first,last,days,switch_days,days_with_return,days_with_known_weather
-coffee,missing weather,,,,,,,
-cocoa,missing prices,,,,,,,
-wheat,missing weather,,,,,,,
+coffee,ok,coffee,2000-01-03,2026-12-22,6763.0,135.0,6627.0,6759.0
+cocoa,missing weather,,,,,,,
+wheat,ok,wheat,2000-09-21,2026-12-22,6604.0,131.0,6472.0,6604.0
 corn,ok,corn,2000-07-17,2026-12-22,6615.0,132.0,6482.0,6615.0
-soybeans,missing weather,,,,,,,
+soybeans,ok,soybeans,2000-09-15,2026-12-22,6607.0,183.0,6423.0,6607.0
 natural_gas,ok,natural_gas,2000-08-30,2026-12-22,6609.0,316.0,6292.0,6609.0
-crude_oil,missing weather,,,,,,,
+crude_oil,ok,crude_oil,2000-08-23,2026-12-22,6612.0,316.0,6293.0,6612.0
 copper,missing weather,,,,,,,
 gold,ok,natural_gas,2000-08-30,2026-12-22,6604.0,316.0,6287.0,6604.0
-pork_belly,missing weather,,,,,,,
-lean_hogs,missing weather,,,,,,,
-cotton,missing prices,,,,,,,
-thermal_coal,missing prices,,,,,,,
-milk,missing prices,,,,,,,
-palladium,missing prices,,,,,,,
+pork_belly,ok,pork_belly,2013-01-07,2026-12-21,3543.0,0.0,3540.0,3543.0
+lean_hogs,ok,pork_belly,2000-12-15,2026-12-21,6537.0,209.0,6327.0,6537.0
+cotton,missing weather,,,,,,,
+thermal_coal,missing weather,,,,,,,
+milk,missing weather,,,,,,,
+palladium,missing weather,,,,,,,

@@ -59,13 +59,18 @@ def fetch_point(lat: float, lon: float, pause: float = 65.0) -> pd.DataFrame:
         "latitude": lat, "longitude": lon, "start_date": START, "end_date": end,
         "daily": ",".join(VARS), "models": "era5", "timezone": "UTC",
     }
-    for attempt in range(5):
-        r = requests.get(URL, params=params, timeout=120)
-        if r.status_code == 200:
-            break
+    last = ""
+    for attempt in range(6):
+        try:
+            r = requests.get(URL, params=params, timeout=180)
+            if r.status_code == 200:
+                break
+            last = f"{r.status_code} {r.text[:200]}"
+        except requests.RequestException as e:  # timeouts happen on long histories
+            last = repr(e)[:200]
         time.sleep(pause * (attempt + 1))  # 429 means a rate limit: wait and retry
     else:
-        raise RuntimeError(f"Open-Meteo refused {lat},{lon}: {r.status_code} {r.text[:200]}")
+        raise RuntimeError(f"Open-Meteo failed for {lat},{lon}: {last}")
     d = r.json()["daily"]
     df = pd.DataFrame(d).set_index("time")
     df.index = pd.to_datetime(df.index)
