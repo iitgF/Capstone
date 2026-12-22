@@ -150,7 +150,12 @@ def main() -> None:
         print(summary[-1])
     out = pd.DataFrame(summary)
     out["downloaded"] = dt.date.today().isoformat()
-    out.to_csv(OUT / "_summary.csv", index=False)
+    old = OUT / "_summary.csv"
+    if old.exists() and len(out):  # keep rows for series not downloaded this time
+        prev = pd.read_csv(old)
+        out = pd.concat([prev[~prev["series"].isin(out["series"])], out])
+    if len(out):
+        out.to_csv(old, index=False)
     if failed:
         raise SystemExit(f"not downloaded: {', '.join(failed)}")
 

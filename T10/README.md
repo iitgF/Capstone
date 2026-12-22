@@ -21,6 +21,9 @@ Details are in [config/commodities.yaml](config/commodities.yaml).
 pip install -r requirements.txt
 PYTHONPATH=src python -m t10.prices        # first ten, to data/prices/
 PYTHONPATH=src python -m t10.prices --all  # all T10 series
+PYTHONPATH=src python -m t10.rolls         # check the contract switch days
+PYTHONPATH=src python -m t10.weather_actual  # actual weather, slow (rate limits)
+PYTHONPATH=src python -m t10.align         # data/aligned/<series>.csv
 ```
 
 ## Status
@@ -28,8 +31,8 @@ PYTHONPATH=src python -m t10.prices --all  # all T10 series
 | Step | State |
 |---|---|
 | 1. Literature and test protocol | Not started. Settlement times marked `confirmed: false` in the config must be checked |
-| 2. Daily price data | Download works for 10 of 11 series (22 Dec 2026). Contract switch days marked and checked for 7 of 9 futures. Cleaning rules for pork belly not yet written |
-| 3. Weather data | Not started |
+| 2. Daily price data | All 15 series downloaded (22 Dec 2026). Contract switch days marked and confirmed for 9 of 11 rules. Cleaning rules for pork belly not yet written |
+| 3. Weather data | Actual weather (ERA5) downloading by region. Aligned tables in `data/aligned/`. Archived forecasts not started |
 | 4. Models | Not started |
 | 5. Tests | Not started |
 | 6. Storage comparison | Not started |
@@ -38,10 +41,9 @@ PYTHONPATH=src python -m t10.prices --all  # all T10 series
 
 ## Known data issues (22 Dec 2026)
 
-- **Cocoa (CC=F):** Yahoo returned a single day on 22 Dec 2026, although the
-  full history downloaded earlier the same day. The downloader refuses short
-  results and keeps any earlier file. Retry, and keep a dated private copy of
-  every series once it downloads.
+- **Cocoa (CC=F):** Yahoo often returns a single day for this symbol. The
+  downloader tries both Yahoo hosts several times, refuses short results and
+  keeps the earlier file, so a failed run does no harm. Rerun later.
 - **Crude oil:** one negative settlement (20 April 2020). Percentage changes
   are undefined around it, so that day needs a stated rule.
 - **Pork belly:** one non-positive value and 25 daily moves above 20%. Needs a
@@ -70,7 +72,8 @@ and none on its neighbours means the rule found the right day.
 | Crude oil | 0.92 | 1.31 | 1.00 | Rule confirmed, small jump |
 | Copper | 0.99 | 1.00 | 1.05 | No peak. Not confirmed |
 | Gold | 0.89 | 0.95 | 1.07 | No peak. Not confirmed |
-| Cocoa | | | | Waiting for data |
+| Cotton | 1.13 | 2.33 | 0.98 | Rule confirmed |
+| Cocoa | 1.14 | 1.72 | 1.08 | Rule confirmed |
 
 For copper and gold the gap between neighbouring contracts is small compared
 with a normal day's move, so this check cannot tell whether the rule is right.
