@@ -23,6 +23,7 @@ PYTHONPATH=src python -m t10.prices        # first ten, to data/prices/
 PYTHONPATH=src python -m t10.prices --all  # all T10 series
 PYTHONPATH=src python -m t10.rolls         # check the contract switch days
 PYTHONPATH=src python -m t10.weather_actual  # actual weather, slow (rate limits)
+PYTHONPATH=src python -m t10.forecasts_recent  # forecasts from October 2020
 PYTHONPATH=src python -m t10.align         # data/aligned/<series>.csv
 ```
 
@@ -32,12 +33,26 @@ PYTHONPATH=src python -m t10.align         # data/aligned/<series>.csv
 |---|---|
 | 1. Literature and test protocol | Not started. Settlement times marked `confirmed: false` in the config must be checked |
 | 2. Daily price data | All 15 series downloaded (22 Dec 2026). Contract switch days marked and confirmed for 9 of 11 rules. Cleaning rules for pork belly not yet written |
-| 3. Weather data | Actual weather (ERA5) downloading by region. Aligned tables in `data/aligned/`. Archived forecasts not started |
+| 3. Weather data | Actual weather (ERA5) and forecasts from October 2020 downloaded for the first ten. Aligned tables in `data/aligned/`. Forecasts for 2000 to 2019 not started. Regions not yet checked against production statistics |
 | 4. Models | Not started |
 | 5. Tests | Not started |
 | 6. Storage comparison | Not started |
 | 7. Report | Not started |
 | 8. Video and repository | Not started |
+
+## Data files
+
+| Folder | What it holds |
+|---|---|
+| `data/prices/` | One file per series, as downloaded |
+| `data/weather_actual/` | ERA5 daily weather per region from 2000, with the date each value became available. `points/` holds the single grid points |
+| `data/forecasts_recent/` | GEFS 00 UTC forecasts per region from 1 October 2020: one row per run and day ahead (0 to 9), control run, 31-run average and spread |
+| `data/aligned/` | One table per series, one row per trading day: price, clean returns, same-day weather (`wx_`), latest published weather (`wxk_`) and that day's forecast (`fc_`). Column meanings are at the top of `src/t10/align.py` |
+
+Forecast check (22 Dec 2026): against ERA5, the day-0 forecast temperature
+correlates 0.91 to 1.00 and the day-9 forecast 0.84 to 0.96 across four
+regions. Forecast rain in West Africa averages 1.3 to 1.65 times ERA5, so
+forecasts must be compared with past forecasts, not with ERA5.
 
 ## Known data issues (22 Dec 2026)
 

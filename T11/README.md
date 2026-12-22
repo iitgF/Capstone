@@ -11,6 +11,10 @@ Not started, apart from the data download. Planned scope:
 
 ## Data
 
+Forecasts from October 2020 are in `data/forecasts_recent/` (downloaded with
+`python -m t10.forecasts_recent --part T11`). Actual weather and the aligned
+tables are not built yet.
+
 ```
 PYTHONPATH=src python -m t11.prices                                   # prices
 PYTHONPATH=../T10/src python -m t10.weather_actual --part T11         # weather
