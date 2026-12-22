@@ -1,13 +1,13 @@
-# Weather regions for the T11 series. Starting choices, to be checked in T11.
+# Weather regions for the T11 series. Sources and open points: docs/markets_and_regions.md.
 regions:
   onions:
     - {name: Nashik, lat: 20.00, lon: 73.75, w: 1}
   tomatoes:
     - {name: Kolar, lat: 13.14, lon: 78.13, w: 1}
   iron_ore:
-    - {name: Port Hedland (Pilbara), lat: -20.31, lon: 118.58, w: 2}
-    - {name: Newman (Pilbara),       lat: -23.36, lon: 119.73, w: 1}
-    - {name: Carajas (Brazil),       lat: -6.07,  lon: -50.17, w: 1}
+    - {name: Port Hedland (Pilbara), lat: -20.31, lon: 118.58, w: 19}
+    - {name: Newman (Pilbara),       lat: -23.36, lon: 119.73, w: 19}
+    - {name: Carajas (Brazil),       lat: -6.07,  lon: -50.17, w: 16}
   coking_coal:
     - {name: Taiyuan (Shanxi), lat: 37.87, lon: 112.55, w: 1}
     - {name: Luliang (Shanxi), lat: 37.52, lon: 111.14, w: 1}
@@ -26,7 +26,7 @@ regions:
     - {name: Shijiazhuang (Hebei),  lat: 38.04, lon: 114.51, w: 1}
     - {name: Shenyang (Liaoning),   lat: 41.80, lon: 123.43, w: 1}
   palm_oil:
-    - {name: Riau (Sumatra),          lat: 0.50,  lon: 101.45, w: 1}
-    - {name: Central Kalimantan,      lat: -2.20, lon: 113.90, w: 1}
-    - {name: Sabah (Malaysia),        lat: 5.40,  lon: 117.60, w: 1}
-    - {name: Johor (Malaysia),        lat: 2.00,  lon: 103.40, w: 1}
+    - {name: Riau (Sumatra),          lat: 0.50,  lon: 101.45, w: 28.5}
+    - {name: Central Kalimantan,      lat: -2.20, lon: 113.90, w: 28.5}
+    - {name: Sabah (Malaysia),        lat: 5.40,  lon: 117.60, w: 12.5}
+    - {name: Johor (Malaysia),        lat: 2.00,  lon: 103.40, w: 12.5}
