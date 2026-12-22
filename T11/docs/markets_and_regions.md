@@ -29,3 +29,16 @@ trading. Sina's "close" is the last trade. T11 must say which one it uses.
 | Coking coal | Shanxi, about 44% of China | From the proposal |
 | Steel rebar | Hebei, Jiangsu, Shandong: 41% of China's steel | From the proposal. Equal weights, not confirmed |
 | Eggs, PVC | Starting choices | NOT confirmed |
+
+## Weather chosen for the series added on 22 December 2026
+
+Decided by reasoning about each product, before any price was compared with
+weather. Points and weights are from general knowledge and still to be checked
+against production statistics.
+
+| Series | Where | What to measure | When it matters |
+|---|---|---|---|
+| Apples (Zhengzhou futures) | Luochuan in Shaanxi (Loess Plateau) and Qixia in Shandong (Yantai), the two main apple belts, equal weight | 1. Frost at blossom: lowest daily minimum temperature, and days below 0 C. 2. Rain and wind at harvest (stand-ins for hail and storm damage; hail itself is not in the data). 3. Summer heat: days with a maximum above 35 C | Frost: 1 April to 10 May. Harvest: September and October. Heat: July and August |
+| Wool (no daily price yet) | Dubbo (New South Wales), Hamilton (Victoria), Katanning (Western Australia), Naracoorte (South Australia), weighted 37, 21, 18, 15 | Drought, which cuts pasture, sheep numbers and fleece weight: rainfall summed over the past 90 and 365 days against its normal. Daily weather should barely matter, because wool stores for years and supply moves over seasons | All year. Slow measure, so wool is a test of the storage idea at the storable end, like gold but with a real weather link |
+
+Lean hogs are in T10: see T10/docs/markets_and_regions.md.

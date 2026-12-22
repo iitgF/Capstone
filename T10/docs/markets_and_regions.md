@@ -63,3 +63,18 @@ Two cautions:
 Each region is a handful of grid points, not an area average. That is a
 simplification: a full production-weighted map would be better and is a
 possible later improvement.
+
+## Weather chosen for lean hogs (22 December 2026)
+
+Region: the pork belly region (Iowa, Minnesota, North Carolina, weighted by
+hog numbers). Lean hogs are now a tested series of their own.
+
+| What to measure | Why | When |
+|---|---|---|
+| Heat: daily maximum temperature, and days above 32 C | Pigs cannot sweat. In heat they eat less and gain weight more slowly, so fewer and lighter hogs reach market, and sows conceive less (felt in supply about ten months later) | June to August |
+| Cold snaps and winter storms: daily minimum temperature and snowfall days are not in the data, so minimum temperature and wind stand in | Transport to packing plants stops and plants close, which moves the cash price within days | December to February |
+
+The reaction test already run uses mean temperature and rain in June to
+August. The measures above are for the next step (features from observed
+weather), and the winter months would be a new test, to be named before it is
+run.

@@ -28,6 +28,11 @@ regions:
   apples:   # added 22 Dec 2026; points and weights from general knowledge, not yet checked
     - {name: Luochuan (Shaanxi), lat: 35.76, lon: 109.43, w: 1}
     - {name: Qixia (Shandong),   lat: 37.30, lon: 120.83, w: 1}
+  wool:     # added 22 Dec 2026; no daily price yet. Weights = rough state shares of the Australian clip, not yet checked
+    - {name: Dubbo (New South Wales),      lat: -32.25, lon: 148.60, w: 37}
+    - {name: Hamilton (Victoria),          lat: -37.74, lon: 142.02, w: 21}
+    - {name: Katanning (Western Australia), lat: -33.69, lon: 117.56, w: 18}
+    - {name: Naracoorte (South Australia), lat: -36.96, lon: 140.74, w: 15}
   palm_oil:
     - {name: Riau (Sumatra),          lat: 0.50,  lon: 101.45, w: 28.5}
     - {name: Central Kalimantan,      lat: -2.20, lon: 113.90, w: 28.5}
