@@ -28,7 +28,7 @@ PYTHONPATH=src python -m t10.prices --all  # all T10 series
 | Step | State |
 |---|---|
 | 1. Literature and test protocol | Not started. Settlement times marked `confirmed: false` in the config must be checked |
-| 2. Daily price data | Download works for 10 of 11 series (22 Dec 2026). Contract switches not yet handled |
+| 2. Daily price data | Download works for 10 of 11 series (22 Dec 2026). Contract switch days marked and checked for 7 of 9 futures. Cleaning rules for pork belly not yet written |
 | 3. Weather data | Not started |
 | 4. Models | Not started |
 | 5. Tests | Not started |
@@ -49,7 +49,33 @@ PYTHONPATH=src python -m t10.prices --all  # all T10 series
 - **Volume:** wheat and lean hogs show zero volume on 17% and 13% of days,
   mostly in early years. Check before using data from before about 2007.
 - **Contract switches:** Yahoo joins front contracts without marking the
-  switch day. No return may be computed until these days are handled.
+  switch day. `t10.rolls` works the days out from each exchange's expiry rule
+  and sets the return on those days to missing. Always take returns from
+  `rolls.clean_returns`, never from the raw price.
+
+## Contract switch check (22 Dec 2026)
+
+`python -m t10.rolls` compares the average absolute price change on each
+marked switch day with an ordinary day (1.0). A clear peak on the switch day
+and none on its neighbours means the rule found the right day.
+
+| Series | Day before | Switch day | Day after | Verdict |
+|---|---|---|---|---|
+| Lean hogs | 0.50 | 5.77 | 1.03 | Rule confirmed |
+| Corn | 1.07 | 2.76 | 0.98 | Rule confirmed |
+| Soybeans | 1.24 | 2.20 | 0.99 | Rule confirmed |
+| Wheat | 0.90 | 1.85 | 0.89 | Rule confirmed |
+| Natural gas | 1.18 | 1.83 | 0.95 | Rule confirmed |
+| Coffee | 1.13 | 1.56 | 1.03 | Rule confirmed |
+| Crude oil | 0.92 | 1.31 | 1.00 | Rule confirmed, small jump |
+| Copper | 0.99 | 1.00 | 1.05 | No peak. Not confirmed |
+| Gold | 0.89 | 0.95 | 1.07 | No peak. Not confirmed |
+| Cocoa | | | | Waiting for data |
+
+For copper and gold the gap between neighbouring contracts is small compared
+with a normal day's move, so this check cannot tell whether the rule is right.
+Their switch jumps are also too small to matter much, but the rule should be
+confirmed against the exchange's documents in step 1.
 
 ## Report
 
