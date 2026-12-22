@@ -36,7 +36,7 @@ PYTHONPATH=src python -m t10.align         # data/aligned/<series>.csv
 | 3. Weather data | Actual weather (ERA5) and forecasts from October 2020 downloaded for the first ten. Aligned tables in `data/aligned/`. Forecasts for 2000 to 2019 not started. Regions not yet checked against production statistics |
 | 4. Models | Not started |
 | 5. Tests | Reaction test run (`python -m t10.react`, results in `results/`). No series passes the pre-set rule; natural gas misses it narrowly (p = 0.0114 against 0.0111). Prediction test not started |
-| 6. Storage comparison | Not started |
+| 6. Storage comparison | Score drafted in `docs/storage_score.md` (weeks of use in stock); five figures still to check; not yet compared with reactions |
 | 7. Report | Draft in `report/report.tex`: title, introduction, problem, data and method written; reaction results written; prediction results, storage comparison, discussion and conclusion marked TO COME |
 | 8. Video and repository | Not started |
 

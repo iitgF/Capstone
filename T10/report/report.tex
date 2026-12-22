@@ -46,7 +46,7 @@ Indian Institute of Technology Guwahati, India\\
 % ------------------------------------------------------------------ abstract
 \begin{center}\textbf{ABSTRACT}\end{center}
 \noindent
-This report presents the first of three phases of a self-guided capstone on weather and daily commodity prices. The capstone covers 23 commodities and asks which prices react to weather and whether storability explains the differences. The commodities are divided between the three phases by the time of day at which each price is set, so that within a phase one timing rule guarantees that no weather forecast published after a price was fixed can enter the analysis. Phase I covers the prices set in the US and European afternoon. For ten commodities (coffee, cocoa, wheat, corn, soybeans, natural gas, crude oil, copper, pork belly and gold as a placebo) a daily dataset was built from 2000 to 2026 that aligns futures returns, corrected for contract switches, with observed weather from the ERA5 reanalysis and with archived NOAA ensemble forecasts issued the same morning. \todo{method in one sentence, headline result, placebo outcome, storage result, one-sentence conclusion.}
+This report presents the first of three phases of a self-guided capstone on weather and daily commodity prices. The capstone covers 23 commodities and asks which prices react to weather and whether storability explains the differences. The commodities are divided between the three phases by the time of day at which each price is set, so that within a phase one timing rule guarantees that no weather forecast published after a price was fixed can enter the analysis. Phase I covers the prices set in the US and European afternoon. For eleven series (coffee, cocoa, wheat, corn, soybeans, natural gas, crude oil, copper, pork belly, lean hogs, and gold as a placebo) a daily dataset was built from 2000 to 2026 that aligns futures returns, corrected for contract switches, with observed weather from the ERA5 reanalysis and with archived NOAA ensemble forecasts issued the same morning. Each series' daily return is regressed on that morning's revision of the ten-day temperature and rainfall forecast, under rules committed before the test was run. Only natural gas shows a reaction, in the heating season, and it falls just short of the significance rule set in advance; gold, the placebo, shows none. \todo{storage result, predictability result, one-sentence conclusion.}
 
 \vspace{2mm}
 \noindent\textbf{\textit{Index Terms:}} Commodity futures, weather forecasts, theory of storage, look-ahead bias, placebo tests, ERA5, GEFS
@@ -161,7 +161,31 @@ where $\mathbf{x}_{i,t-1}$ holds lagged returns and calendar terms known before 
 
 \textbf{Placebos.} Three checks guard the conclusions. (i)~Gold is run with natural gas weather; any apparent effect indicates a fault. (ii)~For every commodity, the revisions are shuffled 999 times among days of the same calendar month, which preserves the season and breaks the link to the day; the share of shuffles that beat the real statistic is a second $p$-value. (iii)~The test is repeated with the revisions of the two days before and after, to check the date alignment. (iv)~Each series is run with every other region's weather. \todo{planted leak, for the predictability test.}
 
-\textbf{Storage comparison.} Each commodity receives a storability score from external sources, frozen before estimation. \todo{score definition and sources.} Reactions are then compared with the score across the futures series.
+\textbf{Storage comparison.} Each commodity receives one score from outside figures by one mechanical rule: the number of weeks of use held in stock, $52\times$ stocks divided by annual use (Table~\ref{tab:storage}). The theory of storage predicts a smaller price response where this number is large. The score was written down after the reaction results were known, which is why it is a fixed formula applied to published figures with nothing to tune; its sources and weaknesses are listed in \texttt{T10/docs/storage\_score.md}. The main ones are that copper counts only stocks visible on exchanges, that one recent year stands in for 2020 to 2026, and that some figures are US and others world totals. \todo{confirm the five figures marked unchecked in that file; then compare reactions with the score.}
+
+\begin{table}[t]
+\centering
+\caption{Storage score: weeks of use held in stock (draft; sources in the repository).}
+\label{tab:storage}
+\small
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Series & Weeks & Basis \\
+\midrule
+Lean hogs   & 0     & live animals \\
+Pork belly  & 0.8   & US frozen pork \\
+Copper      & 1.9   & world, exchange stocks only \\
+Crude oil   & 3.6   & US commercial \\
+Natural gas & 4.7   & US working gas \\
+Coffee      & 7.6   & world \\
+Corn        & 11.2  & world \\
+Cocoa       & 12.0  & world \\
+Soybeans    & 14.6  & world \\
+Wheat       & 17.7  & world \\
+Gold        & about 2{,}300 & world, above ground \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 % ------------------------------------------------------------------ 4
 \section{Experiments and Results}
