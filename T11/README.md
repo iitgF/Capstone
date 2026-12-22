@@ -1,6 +1,6 @@
 # T11, Phase II (DA 488)
 
-Not started. Planned scope:
+Not started, apart from the data download. Planned scope:
 
 - Onions (Lasalgaon) and tomatoes (Kolar), daily cash prices.
 - Six Chinese futures: iron ore, coking coal, steel rebar, PVC, eggs, palm oil.
@@ -9,4 +9,18 @@ Not started. Planned scope:
 - Questions: does weather help predict onion and tomato prices, and do
   Chinese futures react as the US ones in T10 do?
 
-Reuses the T10 pipeline.
+## Data
+
+```
+PYTHONPATH=src python -m t11.prices                                   # prices
+PYTHONPATH=../T10/src python -m t10.weather_actual --part T11         # weather
+```
+
+- `data/prices/`: the six Chinese futures are downloaded. Sina's series follow
+  the most traded contract and do not mark the day it changes, so switch days
+  still need handling before any return is computed.
+- Onions and tomatoes are not downloaded yet. The public sample key for
+  data.gov.in returns ten rows per call, so a personal free key is needed
+  (set `DATA_GOV_IN_KEY`).
+
+The T11 report cites the T10 report for shared methods and does not repeat it.

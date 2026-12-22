@@ -1,0 +1,16 @@
+series,status,weather_region,first,last,days,switch_days,days_with_return,days_with_known_weather
+coffee,missing weather,,,,,,,
+cocoa,missing prices,,,,,,,
+wheat,missing weather,,,,,,,
+corn,ok,corn,2000-07-17,2026-12-22,6615.0,132.0,6482.0,6615.0
+soybeans,missing weather,,,,,,,
+natural_gas,ok,natural_gas,2000-08-30,2026-12-22,6609.0,316.0,6292.0,6609.0
+crude_oil,missing weather,,,,,,,
+copper,missing weather,,,,,,,
+gold,ok,natural_gas,2000-08-30,2026-12-22,6604.0,316.0,6287.0,6604.0
+pork_belly,missing weather,,,,,,,
+lean_hogs,missing weather,,,,,,,
+cotton,missing prices,,,,,,,
+thermal_coal,missing prices,,,,,,,
+milk,missing prices,,,,,,,
+palladium,missing prices,,,,,,,

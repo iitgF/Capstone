@@ -44,8 +44,8 @@ T12/   Phase III: German electricity, buyer decisions, dashboard
 ## Conventions
 
 - Random seeds fixed at 42. Package versions pinned.
-- Downloaded data is not committed. Scripts rebuild it. Terms for Yahoo
-  Finance have not been checked, so publish scripts, not data.
+- Data files are committed under each part's `data/` folder, and the scripts
+  rebuild them. See "Data sources" below.
 - Every weather value carries the time it became available. Code refuses to
   join a value published after the price was set.
 
@@ -58,3 +58,18 @@ decisions were made by the author.
 
 There are three reports, one per part. Each later report builds on the
 earlier ones and cites them, without repeating their content.
+
+## Data sources
+
+Each part's `data/` folder holds `prices/`, `weather_actual/` and `aligned/`
+(prices, returns and weather on one row per trading day).
+
+| Data | Source | Terms |
+|---|---|---|
+| US and European futures | Yahoo Finance chart API | Not checked for republishing. Included for course assessment |
+| Chinese futures | Sina Finance | Not checked for republishing. Included for course assessment |
+| Pork belly | USDA Agricultural Marketing Service, report LM_PK602 | US government data |
+| German electricity | Energy-Charts, from Bundesnetzagentur / SMARD.de | CC BY 4.0 |
+| Onions and tomatoes | Agmarknet through data.gov.in | Government Open Data Licence, India |
+| Actual weather | ERA5 reanalysis (Copernicus Climate Change Service) through Open-Meteo | CC BY 4.0 |
+| Forecasts | NOAA GEFS, recent years through dynamical.org | US government data, CC BY 4.0 |

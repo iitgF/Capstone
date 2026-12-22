@@ -1,0 +1,9 @@
+# Weather for German electricity. Starting choices, to be checked in T12:
+# wind in the north, sun in the south, temperature where people live.
+regions:
+  electricity:
+    - {name: Hamburg (north, wind),   lat: 53.55, lon: 9.99,  w: 1}
+    - {name: North Sea coast (wind),  lat: 54.30, lon: 8.60,  w: 1}
+    - {name: Berlin (east),           lat: 52.52, lon: 13.40, w: 1}
+    - {name: Cologne (west, demand),  lat: 50.94, lon: 6.96,  w: 1}
+    - {name: Munich (south, sun),     lat: 48.14, lon: 11.58, w: 1}
