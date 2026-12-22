@@ -40,7 +40,8 @@ MONTHS = {
     "pork_belly": [6, 7, 8],
     "lean_hogs": [6, 7, 8],
 }
-FAMILY = ["coffee", "cocoa", "wheat", "corn", "soybeans", "natural_gas", "crude_oil", "copper", "pork_belly"]
+FAMILY = ["coffee", "cocoa", "wheat", "corn", "soybeans", "natural_gas", "crude_oil", "copper", "pork_belly",
+          "lean_hogs"]  # lean hogs added 22 Dec 2026 after the first run, see docs/protocol.md
 REV = ["fc_tmean_rev", "fc_rain_rev"]
 
 

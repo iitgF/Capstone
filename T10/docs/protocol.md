@@ -90,3 +90,9 @@ before the reactions are compared with it.
 - 22 December 2026, when coding, before the first run: where the previous
   day has no return (the day after a contract switch), return(t-1) is set to
   0 so the day is kept. The rules above did not say what to do.
+- 22 December 2026, after the first run: lean hogs moved into the family at
+  François's request, making it ten tests. This was decided with the first
+  results already seen (lean hogs p = 0.036), so it is not a blind choice.
+  It changes no verdict: with ten tests the thresholds are 0.010 for the
+  smallest p-value (natural gas, 0.0114) and 0.020 for the second (lean hogs,
+  0.036), and neither passes.

@@ -3,7 +3,8 @@
 Not started, apart from the data download. Planned scope:
 
 - Onions (Lasalgaon) and tomatoes (Kolar), daily cash prices.
-- Six Chinese futures: iron ore, coking coal, steel rebar, PVC, eggs, palm oil.
+- Seven Chinese futures: iron ore, coking coal, steel rebar, PVC, eggs, palm oil, and apples (Zhengzhou, added 22 December 2026, history from 22 December 2017).
+- Wool is asked for but has no free daily price yet: see the root README.
 - Timing rule: always the previous day's forecast, because these prices are
   set before or just as the midnight UTC forecast arrives.
 - Questions: does weather help predict onion and tomato prices, and do

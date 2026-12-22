@@ -34,6 +34,7 @@ OUT = ROOT / "data" / "prices"
 SINA = {
     "iron_ore": "I0", "coking_coal": "JM0", "steel_rebar": "RB0",
     "pvc": "V0", "eggs": "JD0", "palm_oil": "P0",
+    "apples": "AP0",  # Zhengzhou apple futures, from 22 Dec 2017
 }
 # Market names changed over time, so each series joins several names.
 INDIA = {

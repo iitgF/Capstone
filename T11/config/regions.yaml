@@ -25,6 +25,9 @@ regions:
     - {name: Zhengzhou (Henan),     lat: 34.75, lon: 113.63, w: 1}
     - {name: Shijiazhuang (Hebei),  lat: 38.04, lon: 114.51, w: 1}
     - {name: Shenyang (Liaoning),   lat: 41.80, lon: 123.43, w: 1}
+  apples:   # added 22 Dec 2026; points and weights from general knowledge, not yet checked
+    - {name: Luochuan (Shaanxi), lat: 35.76, lon: 109.43, w: 1}
+    - {name: Qixia (Shandong),   lat: 37.30, lon: 120.83, w: 1}
   palm_oil:
     - {name: Riau (Sumatra),          lat: 0.50,  lon: 101.45, w: 28.5}
     - {name: Central Kalimantan,      lat: -2.20, lon: 113.90, w: 28.5}
