@@ -1,0 +1,59 @@
+# Weather regions for the T10 series: a few grid points per region, with weights.
+# Weights within a region are relative and are normalised in code.
+# Sources and what is still unconfirmed: docs/markets_and_regions.md.
+# Gold has no weather of its own: it reuses natural gas weather as a placebo.
+
+regions:
+  natural_gas:   # demand side. Weight = rough metro population in millions (design choice, not checked against gas use)
+    - {name: New York,     lat: 40.71, lon: -74.01, w: 19.5}
+    - {name: Chicago,      lat: 41.88, lon: -87.63, w: 9.3}
+    - {name: Dallas,       lat: 32.78, lon: -96.80, w: 8.1}
+    - {name: Houston,      lat: 29.76, lon: -95.37, w: 7.5}
+    - {name: Philadelphia, lat: 39.95, lon: -75.17, w: 6.2}
+    - {name: Atlanta,      lat: 33.75, lon: -84.39, w: 6.3}
+    - {name: Boston,       lat: 42.36, lon: -71.06, w: 4.9}
+    - {name: Detroit,      lat: 42.33, lon: -83.05, w: 4.3}
+    - {name: Minneapolis,  lat: 44.98, lon: -93.27, w: 3.7}
+  corn:   # weight = 2025 corn for grain, million bushels (USDA NASS). These four states: 52% of the US
+    - {name: Iowa,      lat: 42.00, lon: -93.50, w: 2772}
+    - {name: Illinois,  lat: 40.10, lon: -89.20, w: 2354}
+    - {name: Nebraska,  lat: 40.90, lon: -98.30, w: 2027}
+    - {name: Minnesota, lat: 44.30, lon: -94.50, w: 1698}
+  soybeans:   # weight = share of world production: Brazil 42, US 27, each split over two points (split not confirmed)
+    - {name: Mato Grosso north, lat: -12.55, lon: -55.72, w: 21}
+    - {name: Mato Grosso south, lat: -15.50, lon: -54.30, w: 21}
+    - {name: Iowa,              lat: 42.00,  lon: -93.50, w: 13.5}
+    - {name: Illinois,          lat: 40.10,  lon: -89.20, w: 13.5}
+  wheat:   # weight = 2025 winter wheat, million bushels (USDA NASS). These three states: about 67% of US hard red winter
+    - {name: Kansas central,  lat: 38.50, lon: -98.50,  w: 173.4}
+    - {name: Kansas west,     lat: 38.00, lon: -100.50, w: 173.4}
+    - {name: Oklahoma,        lat: 36.30, lon: -98.00,  w: 106.4}
+    - {name: Texas panhandle, lat: 35.20, lon: -101.80, w: 85.1}
+  coffee:   # Minas Gerais: 70% of Brazil's 2025 arabica (Conab). Split inside the state is NOT confirmed
+    - {name: Sul de Minas,    lat: -21.50, lon: -45.50, w: 2}
+    - {name: Cerrado Mineiro, lat: -18.90, lon: -46.90, w: 1}
+    - {name: Matas de Minas,  lat: -20.30, lon: -42.00, w: 1}
+  cocoa:   # weight = share of world production: Cote d'Ivoire 38, Ghana 12, split evenly over the points
+    - {name: Cote d'Ivoire southwest, lat: 5.80, lon: -6.60, w: 12.7}
+    - {name: Cote d'Ivoire centre,    lat: 6.50, lon: -5.50, w: 12.7}
+    - {name: Cote d'Ivoire east,      lat: 6.70, lon: -3.50, w: 12.7}
+    - {name: Ghana west,              lat: 6.30, lon: -2.30, w: 6}
+    - {name: Ghana Ashanti,           lat: 6.70, lon: -1.60, w: 6}
+  crude_oil:   # storm exposure of the US Gulf Coast (design choice, equal weights)
+    - {name: Houston,          lat: 29.76, lon: -95.37, w: 1}
+    - {name: Port Arthur,      lat: 29.90, lon: -93.93, w: 1}
+    - {name: New Orleans,      lat: 29.95, lon: -90.07, w: 1}
+    - {name: Gulf offshore,    lat: 28.00, lon: -90.50, w: 1}
+  copper:   # world shares: Chile 23, Peru 12. Antofagasta region: 59% of Chile in 2025
+    - {name: Calama (Antofagasta),    lat: -22.45, lon: -68.92, w: 6.8}
+    - {name: Escondida (Antofagasta), lat: -24.27, lon: -69.07, w: 6.8}
+    - {name: El Teniente (rest of Chile), lat: -34.09, lon: -70.39, w: 9.4}
+    - {name: Peru south,              lat: -15.50, lon: -71.80, w: 12}
+  pork_belly:   # also used for lean hogs. Weight = hogs on 1 Dec 2025, million head (USDA NASS). 56% of the US
+    - {name: Iowa,           lat: 42.00, lon: -93.50, w: 25.3}
+    - {name: Minnesota,      lat: 44.30, lon: -94.50, w: 9.4}
+    - {name: North Carolina, lat: 35.00, lon: -78.30, w: 7.9}
+
+reuse:
+  gold: natural_gas
+  lean_hogs: pork_belly

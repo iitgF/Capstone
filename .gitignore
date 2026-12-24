@@ -1,5 +1,4 @@
-# Downloaded and derived data (rebuild with the scripts)
-T*/data/
+# Large raw weather files (cropped copies are kept as CSV)
 *.parquet
 *.grb2
 *.grib2

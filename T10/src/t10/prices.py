@@ -51,11 +51,21 @@ def yahoo(symbol: str, start: dt.date = START) -> pd.DataFrame:
     """Daily bars for one Yahoo symbol. The date is the exchange's trading date."""
     p1 = int(dt.datetime(start.year, start.month, start.day, tzinfo=dt.UTC).timestamp())
     p2 = int(dt.datetime.now(dt.UTC).timestamp())
-    r = _get(
-        f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}",
-        {"period1": p1, "period2": p2, "interval": "1d"},
-    )
-    res = r.json()["chart"]["result"][0]
+    # Yahoo sometimes returns a single day for a symbol, and which host does so
+    # changes from minute to minute. Try both hosts a few times and keep the
+    # longest answer.
+    res = None
+    for host in ("query1", "query2") * 4:
+        r = _get(
+            f"https://{host}.finance.yahoo.com/v8/finance/chart/{symbol}",
+            {"period1": p1, "period2": p2, "interval": "1d"},
+        )
+        cand = r.json()["chart"]["result"][0]
+        if res is None or len(cand.get("timestamp", [])) > len(res.get("timestamp", [])):
+            res = cand
+        if len(res.get("timestamp", [])) >= MIN_ROWS:
+            break
+        time.sleep(3)
     tz = res["meta"]["exchangeTimezoneName"]
     q = res["indicators"]["quote"][0]
     df = pd.DataFrame(q, index=pd.to_datetime(res["timestamp"], unit="s", utc=True))
@@ -140,7 +150,12 @@ def main() -> None:
         print(summary[-1])
     out = pd.DataFrame(summary)
     out["downloaded"] = dt.date.today().isoformat()
-    out.to_csv(OUT / "_summary.csv", index=False)
+    old = OUT / "_summary.csv"
+    if old.exists() and len(out):  # keep rows for series not downloaded this time
+        prev = pd.read_csv(old)
+        out = pd.concat([prev[~prev["series"].isin(out["series"])], out])
+    if len(out):
+        out.to_csv(old, index=False)
     if failed:
         raise SystemExit(f"not downloaded: {', '.join(failed)}")
 
