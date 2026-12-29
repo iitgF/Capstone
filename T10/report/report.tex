@@ -4,8 +4,8 @@
 \documentclass[a4paper,twocolumn,10pt]{article}
 
 \usepackage[a4paper,top=2.2cm,bottom=2.2cm,left=1.9cm,right=1.9cm,columnsep=0.6cm]{geometry}
-\usepackage{newtxtext,newtxmath}          % Times, as in the template
-\usepackage{amsmath,amssymb}
+\usepackage{amsmath}
+\usepackage{newtxtext,newtxmath}          % Times, as in the template (newtxmath supplies the amssymb symbols)
 \usepackage{graphicx}
 \usepackage{dblfloatfix}      % lets full-width figures place on the current page, not drift to the end
 \usepackage{booktabs}
@@ -114,7 +114,13 @@ The pipeline runs from raw downloads to tested results: (1)~daily prices are dow
 
 \subsection{Technical Details}
 
-\textbf{Prices.} Nine series are front-month futures from Yahoo Finance (coffee, cocoa, hard red winter wheat, corn, soybeans, natural gas, WTI crude oil, copper, gold). Pork belly is a daily cash value from the US Department of Agriculture's afternoon pork report, with lean hog futures carried beside it as its futures counterpart. Histories begin between January and December 2000, except pork belly (January 2013). The settlement time of every series was checked against exchange documents: the earliest is cocoa at 11:50 New York time and the latest natural gas and crude oil at 14:30.
+\textbf{Data collection: prices.} Table~\ref{tab:sources} lists every source with its web address. Ten of the eleven tested series are front-month futures taken from Yahoo Finance's chart interface, the service that feeds the charts on \texttt{finance.yahoo.com}: coffee (\texttt{KC=F}), cocoa (\texttt{CC=F}), hard red winter wheat (\texttt{KE=F}), corn (\texttt{ZC=F}), soybeans (\texttt{ZS=F}), natural gas (\texttt{NG=F}), WTI crude oil (\texttt{CL=F}), copper (\texttt{HG=F}), gold (\texttt{GC=F}) and lean hogs (\texttt{HE=F}). One request per symbol asks for daily bars from 1~January 2000 (\texttt{period1}, \texttt{period2}, \texttt{interval=1d}) and returns the open, high, low, close and volume as JSON. Each time stamp is converted to the exchange's own time zone to obtain the trading date, and days without a close are dropped. The interface is free and needs no account, but it is not a documented product, and on the download day it sometimes answered with a single day for a symbol. The downloader therefore asks both of Yahoo's hosts up to four times, keeps the longest answer, and rejects any series shorter than 250 days, leaving an earlier good file in place.
+
+Four further Phase~I commodities are downloaded in the same way and stored with the others, but they have no weather region yet and are not part of the tests in this report: cotton (\texttt{CT=F}, 6{,}765 days from January 2000), palladium (\texttt{PA=F}, 6{,}326 days from January 2000), Class~III milk (\texttt{DC=F}, 5{,}092 days from April 2006) and thermal coal delivered to north-west Europe (\texttt{MTF=F}, 3{,}677 days from December 2010). The thermal coal series stops on 26~December 2025 on Yahoo, and no free replacement was found. No observed weather or forecasts have been collected for these four.
+
+Pork belly is a cash price: the belly primal value, in dollars per hundredweight, of the US Department of Agriculture's \textit{National Daily Pork Report FOB Plant, Negotiated Sales, Afternoon} (report LM\_PK602). It is read from the department's Market News data service, one request per year, from January 2013 when the report begins. Lean hog futures are its futures counterpart.
+
+All prices were downloaded on 22~December 2026. The futures histories begin between January and December 2000 and hold 6{,}537 to 6{,}765 trading days; pork belly holds 3{,}543. Only the close is used. The settlement time of every series was checked against exchange documents: the earliest is cocoa at 11:50 New York time and the latest natural gas and crude oil at 14:30.
 
 \textbf{Contract switches.} A front-month series moves to the next contract after the front contract's last trading day, and the price change on that day compares two different contracts. Each contract's last trading day was derived from its exchange rule, using the series' own dates as the trading calendar, and the following trading day was marked as a switch day. The rules were validated empirically: if a rule is right, the mean absolute return on the marked day stands out from its neighbours. Table~\ref{tab:rolls} shows a clear peak on the marked day, and none on the days either side, for nine series. For copper and gold the gap between neighbouring contracts is small relative to an ordinary day's move, so the check is uninformative, and for the same reason the distortion is small. Returns on switch days are set to missing, and multi-day returns are built by summing daily returns, never by differencing the joined price. The single negative crude oil settlement (20~April 2020) likewise yields missing returns.
 
@@ -142,9 +148,71 @@ Gold        & 0.89 & 0.95 & 1.07 \\
 \end{tabular}
 \end{table}
 
-\textbf{Observed weather.} Daily mean, maximum and minimum temperature, precipitation and maximum wind come from the ERA5 reanalysis \cite{hersbach2020}, from 1~January 2000, on UTC days. ERA5 is published about five days late. Every value is therefore stamped with the first date on which it could have been used (its own date plus six days), and the aligned tables carry two sets of columns: the weather on the day itself, usable only to explain past price moves, and the most recent weather already published, usable for prediction.
+\textbf{Data collection: observed weather.} Observed weather is the ERA5 reanalysis of the European Centre for Medium-Range Weather Forecasts \cite{hersbach2020}, which combines a weather model with observations into hourly fields on a 0.25~degree grid (about 25~km). It is read through Open-Meteo's Historical Weather service \cite{openmeteo}, which serves single grid points without an account. One request per point gives the point's latitude and longitude, the start date 1~January 2000, the daily variables (mean, maximum and minimum 2~m temperature, precipitation sum, maximum 10~m wind speed), \texttt{timezone=UTC} and \texttt{models=era5}. Days are UTC days, to line up with the forecast runs, and each daily value is the service's 24-hour aggregate of the hourly fields. Naming ERA5 explicitly keeps the service from answering with another model. The free service limits the request rate, so points are fetched about one a minute and stored one file per point; a rerun fetches only what is missing. The 35 points of the nine regions each hold 9{,}847 days, from 1~January 2000 to 16~December 2026.
 
-\textbf{Forecasts.} Forecasts are the operational 00~UTC runs of NOAA's Global Ensemble Forecast System, version~12, from 1~October 2020 to 22~December 2026: 2{,}274 consecutive daily runs with no gaps at any of the 35 grid points. For each run and each of the next ten days, the daily mean temperature and precipitation are kept for the control run, the mean of the 31 ensemble members, and their spread. ERA5 and the forecast model share a 0.25~degree grid, so the same points are used in both. As a check, forecast temperature for the run's own day correlates 0.91 to 1.00 with ERA5 across four regions and the nine-day-ahead forecast 0.84 to 0.96; forecast rainfall in West Africa averages 1.3 to 1.65 times ERA5. Forecasts are therefore compared only with earlier forecasts, never with ERA5.
+ERA5 is published about five days late. Every value is therefore stamped with the first date on which it could have been used (its own date plus six days), and the aligned tables carry two sets of columns: the weather on the day itself, usable only to explain past price moves, and the most recent weather already published, usable for prediction.
+
+\textbf{Data collection: forecasts.} Forecasts are the operational 00~UTC runs of NOAA's Global Ensemble Forecast System, version~12 \cite{zhou2022}: one control run and 30 perturbed runs a day. NOAA publishes each run as GRIB files and keeps no convenient archive by location, so the runs are read from the copy that dynamical.org builds from NOAA's files and hosts on Amazon's open data store under a CC~BY~4.0 licence. The store is opened anonymously with the \texttt{icechunk} and \texttt{xarray} packages, and only the grid point nearest to each of the 35 points is read. To ten days ahead the forecast grid is the same 0.25~degree grid as ERA5, so both sources describe the same cell. For every run, 2~m temperature and precipitation rate are read at the 3-hourly steps from 3 to 240 hours for all 31 runs. Eight steps are averaged into a day, so that day~0 is hours 3 to 24 of the run's own UTC date and day~9 ends at hour 240; the precipitation rate is converted to millimetres per day. Three numbers are kept per variable, day and run date: the control run, the mean of the 31 runs, and their standard deviation. The archive begins on 1~October 2020; the download covers the 2{,}274 runs to 22~December 2026. Each forecast is stamped as available at 05:45~UTC. NOAA's upload times for three runs in November and December 2026 show the last of the 31 runs complete to day~10 between 05:29 and 05:32~UTC.
+
+\begin{table*}[t]
+\centering
+\caption{Data sources. All are free and need no account. The last two rows were used only to check the others.}
+\label{tab:sources}
+\small
+\begin{tabular}{@{}p{2.4cm}p{4.1cm}p{6.4cm}p{3.0cm}@{}}
+\toprule
+Data & Provider and product & Web address & Coverage used \\
+\midrule
+Futures prices (fourteen series) & Yahoo Finance, chart interface & \url{https://query1.finance.yahoo.com/v8/finance/chart/} followed by the symbol & 2000 to 22 Dec 2026, daily (thermal coal to Dec 2025) \\
+\addlinespace
+Pork belly cash price & USDA Agricultural Marketing Service, report LM\_PK602 & \url{https://mpr.datamart.ams.usda.gov/services/v1.1/reports/2498} & Jan 2013 to 21 Dec 2026, daily \\
+\addlinespace
+Observed weather & ERA5 reanalysis (Copernicus, ECMWF) through Open-Meteo & \url{https://archive-api.open-meteo.com/v1/archive} \newline Documentation: \url{https://open-meteo.com/en/docs/historical-weather-api} & 35 points, 1 Jan 2000 to 16 Dec 2026, daily \\
+\addlinespace
+Weather forecasts & NOAA GEFS version 12, archive by dynamical.org & \url{https://registry.opendata.aws/dynamical-noaa-gefs/} \newline Store: \texttt{s3://dynamical-noaa-gefs}, dataset \texttt{noaa-gefs-forecast-35-day} & 35 points, 00 UTC runs, 1 Oct 2020 to 22 Dec 2026 \\
+\midrule
+Checks on prices & World Bank monthly prices; FRED daily cash prices (\texttt{DCOILWTICO}, \texttt{DHHNGSP}) & \url{https://www.worldbank.org/en/research/commodity-markets} \newline \url{https://fred.stlouisfed.org} & Monthly from 2000; daily from 2000 \\
+\addlinespace
+Checks on weather and forecasts & NOAA station records (GHCN-Daily); NOAA's original GEFS files & \url{https://noaa-ghcn-pds.s3.amazonaws.com} \newline \url{https://noaa-gefs-pds.s3.amazonaws.com} & Stations from 2000; three runs \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\textbf{Data validation.} Every source was checked against a second source that reached this study by a different route. Table~\ref{tab:validation} gives the results, and the script \texttt{t10.validate} reproduces all but the two spot checks, which were made by hand.
+
+\textit{Prices.} No series has a repeated or weekend date. Two values are not positive: the crude oil settlement of 20~April 2020, which is genuine, and one pork belly value, which still needs a cleaning rule, as do that series' 25 daily moves above 20\%. Monthly averages of nine futures series follow the World Bank's monthly prices closely. The levels differ by up to 13\%, because the World Bank quotes cash and export prices; a ratio near one rules out an error of unit or scale. Daily crude oil futures stay within a median 0.12\% of the US cash price. On one date, five closes agree to the cent with the settlements printed in a farm news service's closing report, which also confirms which contract month the series held three days after a switch. One pork belly value was compared with the archived report and is identical. The four untested series pass the same date checks. Cotton follows the World Bank's cotton price as closely as the other crops do, and one cotton close is among the five settlements above. Thermal coal can only be set beside another coal, shipped from South Africa, which it follows loosely. Palladium and milk have no independent check: the World Bank publishes neither, and no daily source was found. Both are thinly traded on Yahoo: the palladium front month shows no volume on 56\% of days in 2026, and the milk price is unchanged on 19\% of days. They need a second source before they are tested. Two more limits remain. Coffee, cocoa, wheat, copper and gold have no daily check, only the monthly one. And the close lies outside the day's recorded high and low on 15\% of coffee days, 11\% of cotton days and 10\% of cocoa days since October 2020 (in the other series almost only before 2012). This is what a settlement price fixed in a closing window looks like beside a thinly traded range, but it has not been confirmed against exchange files; the study uses the close alone.
+
+\textit{Observed weather.} No point has a missing day or value, a minimum above the maximum, or negative rain. Each point was compared with the nearest station in NOAA's Global Historical Climatology Network \cite{menne2012}, within 100~km and with at least 2{,}000 days in common, after dropping the values NOAA flags as suspect. At the 20 US land points, stations 1 to 36~km away agree closely on temperature, also after the average for each calendar month is removed so that the seasons cannot flatter the result. ERA5 nights are about 1~degree warmer than the stations', as expected of a 25~km average. Rain agrees less well, as it must between a point and a grid cell: monthly totals correlate 0.72 to 0.86. At four West African points the agreement is weaker (0.79 to 0.90 for the daily maximum), with stations up to 81~km away and little seasonal range. South America is the gap: seven of the nine points have no station within 100~km, and the two stations found for the Andean mines lie in valleys 12~degrees warmer and cannot serve. There, the one check is an event: the coldest minimum since 2000 at the Sul de Minas point, 2.8~degrees, falls on 20~July 2021, the day of the frost that damaged the coffee crop \cite{frost2021}. Observed weather for coffee, soybeans (Brazil) and copper therefore rests on ERA5 unverified by stations.
+
+\textit{Forecasts.} All 35 points hold all 2{,}274 consecutive runs, each with ten days and no missing or negative value. To check the copy against the original, the day-0 control temperature was recomputed from NOAA's own GRIB files for three runs at four points: the twelve values differ from the archive by at most 0.04~degrees. To check that the days ahead are labelled correctly, the forecasts were compared with ERA5 by day ahead. The error grows with every day, from 1.2~degrees for day~0 to 3.6 for day~9, the mean of the 31 runs beats the control at every distance (1.2 to 2.8), and the spread between runs widens from 0.4 to 2.2~degrees. A mislabelled or shifted day would break this pattern. Rain is another matter: total forecast rain is 1.2 to 1.6 times ERA5's at the West African and Brazilian points 0.6 to 1.1 times at the US points, and well under half at the two desert points in Chile. Forecasts are therefore compared only with earlier forecasts, never with ERA5.
+
+\begin{table*}[t]
+\centering
+\caption{Validation of the data against independent sources. Correlations are given as the range across series or points.}
+\label{tab:validation}
+\small
+\begin{tabular}{@{}p{2.5cm}p{4.2cm}p{3.5cm}p{5.7cm}@{}}
+\toprule
+Data & Checked against & Sample & Result \\
+\midrule
+Futures closes, nine series & World Bank monthly prices & 314 to 323 months each & Correlation of levels 0.973 to 1.000; of monthly changes 0.81 to 0.995; median ratio 0.87 to 1.01 \\
+Cotton close & World Bank monthly price (A Index) & 323 months & Correlation of levels 0.988; of monthly changes 0.88; median ratio 0.90 \\
+Thermal coal close & World Bank monthly price of South African coal & 180 months & Correlation of levels 0.975; of monthly changes 0.78; median ratio 1.00 \\
+Crude oil close & FRED cash price, daily & 6{,}234 days & Correlation 0.9995; median gap 0.12\% \\
+Natural gas close & FRED cash price, daily & 5{,}369 days & Correlation 0.945; median gap 2.6\% \\
+Five futures closes & Published settlements, 18 Dec 2026 & Corn, soybeans, lean hogs, crude oil, cotton & All five equal \\
+Pork belly & Archived USDA report, 30 Sep 2025 & One value & Equal (160.84) \\
+\midrule
+ERA5 temperature, US & GHCN-Daily stations & 20 points, 6{,}402 to 9{,}842 days each & Daily maximum 0.91 to 0.99, minimum 0.96 to 0.99; with seasons removed 0.70 to 0.95 and 0.85 to 0.95 \\
+ERA5 temperature, West Africa & GHCN-Daily stations & 4 points, 2{,}217 to 4{,}736 days each & Daily maximum 0.79 to 0.90, minimum 0.71 to 0.76 \\
+ERA5 rain, US & GHCN-Daily stations, monthly totals & 19 points, 180 to 323 months each & Correlation 0.72 to 0.86; ratio of totals 0.81 to 1.19 \\
+ERA5, South America & None within 100 km at comparable altitude & 9 points & Not verified, except the frost of 20 July 2021 \\
+\midrule
+GEFS archive & NOAA's original GRIB files & 3 runs at 4 points & Largest difference 0.04 degrees \\
+GEFS temperature & ERA5, by day ahead & 35 points, about 79{,}000 pairs a day & Error 1.2 degrees at day 0, rising every day to 3.6 at day 9 \\
+\bottomrule
+\end{tabular}
+\end{table*}
 
 \textbf{Weather regions.} Each commodity's region is a small set of grid points with weights. For corn (Iowa, Illinois, Nebraska, Minnesota: 52\% of US production), wheat (Kansas, Oklahoma, Texas: about 67\% of the hard red winter class) and hogs (Iowa, Minnesota, North Carolina: 56\% of the US herd) the weights are 2025 production figures from the US Department of Agriculture. Coffee uses Minas Gerais, which grew 70\% of Brazil's arabica in 2025. Natural gas uses nine large US metropolitan areas weighted by population, a demand-side choice, and gold reuses the natural gas weather as a placebo. A few points per region is a simplification of a full production-weighted map. Soybeans combine Brazil and the United States, cocoa combines C\^ote d'Ivoire and Ghana, and copper combines northern Chile and southern Peru, each weighted by its share of world output; the points chosen inside these countries, and the split within Minas Gerais, are starting choices that have not been checked against production maps. Crude oil uses four points on the US Gulf Coast, chosen for storm exposure. All sources and their status are listed in \texttt{T10/docs/markets\_and\_regions.md}.
 
@@ -192,7 +260,7 @@ Gold        & about 2{,}300 & world, above ground \\
 
 \subsection{Experimental Setup}
 
-The dataset holds one table per series with one row per trading day: 6{,}537 to 6{,}763 days for the futures series (2000 to 22~December 2026) and 3{,}543 for pork belly, of which 1{,}564 to 1{,}584 days per series carry a forecast (from 1~October 2020). Random seeds are fixed at 42 and package versions are pinned. The reaction test uses the 1{,}564 to 1{,}584 days with a forecast and, having no forecasting step, needs no split into training and test periods. The code is Python 3.13 with pandas and NumPy; the regression, the Newey and West covariance and the shuffle test are written directly in NumPy and covered by unit tests, including one that plants an effect and one that feeds in pure noise. The whole reaction test, with 999 shuffles for each of eleven series, runs in about three and a half minutes on a small cloud machine. \todo{training and test windows of the predictability test.}
+The dataset holds one table per series with one row per trading day: 6{,}537 to 6{,}765 days for the futures series (2000 to 22~December 2026) and 3{,}543 for pork belly, of which 1{,}564 to 1{,}584 days per series carry a forecast (from 1~October 2020). Random seeds are fixed at 42 and package versions are pinned. The reaction test uses the 1{,}564 to 1{,}584 days with a forecast and, having no forecasting step, needs no split into training and test periods. The code is Python 3.13 with pandas and NumPy; the regression, the Newey and West covariance and the shuffle test are written directly in NumPy and covered by unit tests, including one that plants an effect and one that feeds in pure noise. The whole reaction test, with 999 shuffles for each of eleven series, runs in about three and a half minutes on a small cloud machine. \todo{training and test windows of the predictability test.}
 
 \subsection{Results}
 
@@ -257,6 +325,7 @@ Gold (placebo) & Nov--Mar & 623 & -0.89 & 0.97 & 0.456 & 0.468 & 0.2 \\
 \begin{itemize}
   \item \textbf{Code and data repository:} \url{https://github.com/iitgF/Capstone}, folder \texttt{T10}. Contains the \texttt{t10} Python package (price download, contract switches, observed weather, forecasts, alignment), its tests, the settings files, and the data.
   \item \textbf{Sources for market times and regions:} \texttt{T10/docs/markets\_and\_regions.md}.
+  \item \textbf{Data validation:} \texttt{python -m t10.validate} writes \texttt{T10/results/validation\_*.csv}.
   \item \textbf{Video demonstration:} \todo{link.}
 \end{itemize}
 
@@ -264,7 +333,7 @@ Gold (placebo) & Nov--Mar & 623 & -0.89 & 0.97 & 0.456 & 0.468 & 0.2 \\
 
 \noindent\textit{Data sources:} Yahoo Finance (futures prices); USDA Agricultural Marketing Service (pork belly); ERA5 from the Copernicus Climate Change Service through Open-Meteo (CC~BY~4.0); NOAA GEFS through dynamical.org (CC~BY~4.0).
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
 
 \bibitem{roll1984}
 R.~Roll, ``Orange juice and weather,'' \textit{American Economic Review}, vol.~74, no.~5, pp. 861--880, 1984.
@@ -285,7 +354,19 @@ T.~E. Clark and K.~D. West, ``Approximately normal tests for equal predictive ac
 Y.~Benjamini and Y.~Hochberg, ``Controlling the false discovery rate: A practical and powerful approach to multiple testing,'' \textit{Journal of the Royal Statistical Society: Series B}, vol.~57, no.~1, pp. 289--300, 1995. % DOI TO VERIFY
 
 \bibitem{hersbach2020}
-H.~Hersbach et al., ``The ERA5 global reanalysis,'' \textit{Quarterly Journal of the Royal Meteorological Society}, vol.~146, no.~730, pp. 1999--2049, 2020. % DOI TO VERIFY
+H.~Hersbach et al., ``The ERA5 global reanalysis,'' \textit{Quarterly Journal of the Royal Meteorological Society}, vol.~146, no.~730, pp. 1999--2049, 2020. \url{https://doi.org/10.1002/qj.3803}
+
+\bibitem{openmeteo}
+P.~Zippenfenig, ``Open-Meteo.com Weather API,'' computer software, Zenodo, 2023. \url{https://open-meteo.com}
+
+\bibitem{zhou2022}
+X.~Zhou et al., ``The development of the NCEP Global Ensemble Forecast System version 12,'' \textit{Weather and Forecasting}, vol.~37, no.~6, pp. 1069--1084, 2022. \url{https://doi.org/10.1175/WAF-D-21-0112.1}
+
+\bibitem{menne2012}
+M.~J. Menne, I.~Durre, R.~S. Vose, B.~E. Gleason, and T.~G. Houston, ``An overview of the Global Historical Climatology Network-Daily database,'' \textit{Journal of Atmospheric and Oceanic Technology}, vol.~29, no.~7, pp. 897--910, 2012. \url{https://doi.org/10.1175/JTECH-D-11-00103.1}
+
+\bibitem{frost2021}
+Bloomberg, ``Coffee prices surge as freezing temperatures destroy Brazil's crops,'' \textit{Fortune}, 26 July 2021. \url{https://fortune.com/2021/07/26/coffee-prices-surge-as-freezing-temperatures-destroy-brazils-crops/}
 
 \end{thebibliography}
 
