@@ -53,6 +53,8 @@ WORLD_BANK = {
     "crude_oil": ("Crude oil, WTI", 1.0),            # $/barrel
     "copper": ("Copper", 2204.62),                   # $/lb -> $/t
     "gold": ("Gold", 1.0),                           # $/troy ounce
+    "cotton": ("Cotton, A Index", 0.0220462),        # US cents/lb -> $/kg
+    "thermal_coal": ("Coal, South African **", 1.0), # $/t; another coal (Richards Bay), a loose check
 }
 CASH = {"natural_gas": "DHHNGSP", "crude_oil": "DCOILWTICO"}
 NOAA_GEFS = "https://noaa-gefs-pds.s3.amazonaws.com/"
